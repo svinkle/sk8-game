@@ -1,0 +1,102 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background-color: #0b0d17;
+  background-image:
+    radial-gradient(circle at 50% 35%, #171d36 0%, #0b0d17 70%);
+  color: #d8e1ff;
+  font-family: 'Courier New', 'Lucida Console', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.arcade-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  gap: 12px;
+}
+
+.cabinet-frame {
+  padding: 6px;
+  background: #14192b;
+  border: 3px solid #2b365a;
+  box-shadow:
+    0 0 0 2px #070911,
+    0 18px 48px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(72, 198, 255, 0.14);
+  line-height: 0;
+}
+
+#game-canvas {
+  display: block;
+  width: 1280px;
+  height: 720px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #0e1326;
+  cursor: pointer;
+}
+
+.controls-bar {
+  width: 1280px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  background: #121728;
+  border: 2px solid #263152;
+  color: #a8b7e6;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.controls-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.control-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.control-sep {
+  color: #465787;
+}
+
+kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  background: #1d2540;
+  border: 1px solid #485b94;
+  border-bottom-width: 2px;
+  border-radius: 2px;
+  color: #ffe270;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.brand-tag {
+  color: #5ee7ff;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
