@@ -11,6 +11,9 @@ import {
   playGameOver,
   playVictory,
   playStart,
+  playGrindTick,
+  playTrickStart,
+  playTrickLand,
   toggleMute,
   isMuted,
 } from './audio.js';
@@ -155,6 +158,8 @@ const CONFETTI_COLORS = [
   '#d28cff',
 ];
 
+const SPARK_COLORS = ['#ffffff', '#fff066', '#ff9922', '#ff4422'];
+
 export class Sk8Game {
   constructor(displayCanvas) {
     this.displayCanvas = displayCanvas;
@@ -186,11 +191,21 @@ export class Sk8Game {
     this.playerY = GROUND_Y;
     this.playerVy = 0;
     this.onGround = true;
+    this.onRail = null;
     this.speed = PHYSICS.BASE_SPEED;
     this.lives = PHYSICS.MAX_LIVES;
     this.invulnTimer = 0;
     this.coyoteTimer = 0;
     this.jumpBufferTimer = 0;
+
+    // Rail grinding & mid-air trick state
+    this.sparks = [];
+    this.grindSoundTimer = 0;
+    this.activeTrick = null;
+    this.trickTimer = 0;
+    this.TRICK_DURATION = 0.34;
+    this.lastTrick = null;
+    this.callouts = [];
 
     // Hurt / victory animation state
     this.hurtTimer = 0;
@@ -245,12 +260,20 @@ export class Sk8Game {
     this.playerY = GROUND_Y;
     this.playerVy = 0;
     this.onGround = true;
+    this.onRail = null;
     this.speed = PHYSICS.BASE_SPEED;
     this.cameraX = 0;
     this.lives = PHYSICS.MAX_LIVES;
     this.invulnTimer = 0;
     this.coyoteTimer = PHYSICS.COYOTE_TIME;
     this.jumpBufferTimer = 0;
+
+    this.sparks = [];
+    this.grindSoundTimer = 0;
+    this.activeTrick = null;
+    this.trickTimer = 0;
+    this.lastTrick = null;
+    this.callouts = [];
 
     this.hurtTimer = 0;
     this.hurtElapsed = 0;
@@ -337,6 +360,19 @@ export class Sk8Game {
       }
       this.keys.jump = true;
     }
+
+    if (
+      (code === 'ArrowDown' || code === 'KeyS') &&
+      !e.repeat &&
+      this.state === STATES.PLAYING &&
+      !this.onGround &&
+      !this.onRail &&
+      !this.activeTrick
+    ) {
+      this.activeTrick = Math.random() < 0.5 ? 'kickflip' : 'pop_shove_it';
+      this.trickTimer = this.TRICK_DURATION;
+      playTrickStart();
+    }
   }
 
   _handleKeyUp(e) {
@@ -371,6 +407,8 @@ export class Sk8Game {
     }
 
     this._updateDust(dt);
+    this._updateSparks(dt);
+    this._updateCallouts(dt);
 
     switch (this.state) {
       case STATES.TITLE:
@@ -392,6 +430,8 @@ export class Sk8Game {
   }
 
   _updatePlaying(dt) {
+    const prevPlayerY = this.playerY;
+
     let targetSpeed = PHYSICS.BASE_SPEED;
     if (this.keys.right && !this.keys.left) {
       targetSpeed = PHYSICS.FAST_SPEED;
@@ -408,8 +448,27 @@ export class Sk8Game {
       Math.min(LEVEL_LENGTH - LOGICAL_WIDTH, this.playerX - PHYSICS.SKATER_SCREEN_X)
     );
 
+    // Maintain or exit active rail grind
+    if (this.onRail !== null) {
+      if (this.playerX - 6 > this.onRail.x + this.onRail.width) {
+        this.onRail = null;
+        this.onGround = false;
+        this.coyoteTimer = PHYSICS.COYOTE_TIME;
+      } else {
+        this.playerY = this.onRail.y;
+        this.playerVy = 0;
+        const playerScreenX = this.playerX - this.cameraX;
+        this._spawnSparks(playerScreenX, this.playerY - 1, 2);
+        this.grindSoundTimer -= dt;
+        if (this.grindSoundTimer <= 0) {
+          playGrindTick();
+          this.grindSoundTimer = 0.08;
+        }
+      }
+    }
+
     // Coyote time & jump buffer
-    if (this.onGround) {
+    if (this.onGround || this.onRail) {
       this.coyoteTimer = PHYSICS.COYOTE_TIME;
     } else {
       this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
@@ -420,25 +479,107 @@ export class Sk8Game {
     }
 
     if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
+      const wasOnRail = this.onRail !== null;
       this.playerVy = PHYSICS.JUMP_VEL;
       this.onGround = false;
+      this.onRail = null;
       this.coyoteTimer = 0;
       this.jumpBufferTimer = 0;
       playJump();
-      this._spawnDust(this.playerX - this.cameraX, GROUND_Y, 5);
+      if (wasOnRail) {
+        this._spawnSparks(this.playerX - this.cameraX, this.playerY - 1, 6);
+      } else {
+        this._spawnDust(this.playerX - this.cameraX, GROUND_Y, 5);
+      }
     }
 
-    // Vertical physics
-    if (!this.onGround || this.playerVy !== 0) {
+    // Update active mid-air trick
+    if (this.activeTrick !== null && !this.onGround && !this.onRail) {
+      this.trickTimer -= dt;
+      if (this.trickTimer <= 0) {
+        const completedTrick = this.activeTrick;
+        this.lastTrick = completedTrick;
+        this.activeTrick = null;
+        this.trickTimer = 0;
+        playTrickLand();
+        this._spawnCallout(
+          completedTrick === 'kickflip' ? 'KICKFLIP!' : 'POP SHOVE-IT!',
+          this.playerX - this.cameraX,
+          this.playerY - 28,
+          '#ffe270'
+        );
+      }
+    }
+
+    // Vertical physics & landing (rail top or street ground)
+    if (!this.onRail && (!this.onGround || this.playerVy !== 0)) {
       this.playerVy += PHYSICS.GRAVITY * dt;
       this.playerY += this.playerVy * dt;
-      if (this.playerY >= GROUND_Y) {
+
+      // Landing on top of a low rail to grind
+      if (this.playerVy >= 0) {
+        for (let i = 0; i < this.obstacles.length; i++) {
+          const obs = this.obstacles[i];
+          if (obs.type !== 'rail' || obs.hit) continue;
+          const railTopY = obs.y;
+          const overlapsRailX =
+            this.playerX + 6 >= obs.x && this.playerX - 6 <= obs.x + obs.width;
+          if (overlapsRailX && prevPlayerY <= railTopY + 7 && this.playerY >= railTopY) {
+            this.playerY = railTopY;
+            this.playerVy = 0;
+
+            if (this.activeTrick !== null && this.trickTimer > 0) {
+              this.activeTrick = null;
+              this.trickTimer = 0;
+              this._spawnCallout(
+                'BAILED!',
+                this.playerX - this.cameraX,
+                railTopY - 26,
+                '#ff4d6d'
+              );
+              this.triggerHurt(obs);
+              return;
+            }
+
+            this.onRail = obs;
+            this.onGround = false;
+            this.coyoteTimer = PHYSICS.COYOTE_TIME;
+            playGrindTick();
+            this.grindSoundTimer = 0.08;
+            this._spawnSparks(this.playerX - this.cameraX, railTopY - 1, 6);
+            this._spawnCallout(
+              'GRIND!',
+              this.playerX - this.cameraX,
+              railTopY - 28,
+              '#5ee7ff'
+            );
+            break;
+          }
+        }
+      }
+
+      if (!this.onRail && this.playerY >= GROUND_Y) {
         this.playerY = GROUND_Y;
         this.playerVy = 0;
-        if (!this.onGround) {
+        const wasAirborne = !this.onGround;
+        this.onGround = true;
+
+        if (this.activeTrick !== null && this.trickTimer > 0) {
+          this.activeTrick = null;
+          this.trickTimer = 0;
+          this._spawnCallout(
+            'BAILED!',
+            this.playerX - this.cameraX,
+            GROUND_Y - 26,
+            '#ff4d6d'
+          );
+          this.triggerHurt(null);
+          return;
+        }
+
+        if (wasAirborne) {
           this._spawnDust(this.playerX - this.cameraX, GROUND_Y, 4);
         }
-        this.onGround = true;
       }
     }
 
@@ -470,6 +611,12 @@ export class Sk8Game {
         const obs = this.obstacles[i];
         if (obs.hit) continue;
 
+        if (obs.type === 'rail') {
+          if (this.onRail === obs) continue;
+          // Only trigger rail side collision when hitting from below the top bar
+          if (prevPlayerY <= obs.y + 6) continue;
+        }
+
         const hb = obs.hitbox || { ox: 2, oy: 2, w: obs.width - 4, h: obs.height - 2 };
         const ox1 = obs.x + hb.ox;
         const oy1 = obs.y + hb.oy;
@@ -477,7 +624,7 @@ export class Sk8Game {
         const oy2 = oy1 + hb.h;
 
         if (px1 < ox2 && px2 > ox1 && py1 < oy2 && py2 > oy1) {
-          this.triggerObstacleHit(obs);
+          this.triggerHurt(obs);
           return;
         }
       }
@@ -489,7 +636,7 @@ export class Sk8Game {
     }
   }
 
-  triggerObstacleHit(obstacle = null) {
+  triggerHurt(obstacle = null) {
     if (obstacle) {
       obstacle.hit = true;
     }
@@ -497,6 +644,9 @@ export class Sk8Game {
     playHurt();
 
     this.state = STATES.HURT;
+    this.onRail = null;
+    this.activeTrick = null;
+    this.trickTimer = 0;
     this.hurtTimer = PHYSICS.HURT_DURATION;
     this.hurtElapsed = 0;
     this.boardOffsetX = 5;
@@ -505,6 +655,10 @@ export class Sk8Game {
     this.screenShake = 0.22;
     this.jumpBufferTimer = 0;
     this._spawnDust(this.playerX - this.cameraX, GROUND_Y, 7);
+  }
+
+  triggerObstacleHit(obstacle = null) {
+    this.triggerHurt(obstacle);
   }
 
   _updateHurt(dt) {
@@ -543,6 +697,9 @@ export class Sk8Game {
         this.playerY = GROUND_Y;
         this.playerVy = 0;
         this.onGround = true;
+        this.onRail = null;
+        this.activeTrick = null;
+        this.trickTimer = 0;
         this.speed = PHYSICS.BASE_SPEED * 0.75;
         this.boardOffsetX = 0;
         this.boardOffsetY = 0;
@@ -554,6 +711,9 @@ export class Sk8Game {
   _enterVictory() {
     playVictory();
     this.state = STATES.VICTORY;
+    this.onRail = null;
+    this.activeTrick = null;
+    this.trickTimer = 0;
     this.victoryPhase = 'jump';
     this.victoryTimer = 0;
     this.playerY = GROUND_Y;
@@ -640,6 +800,62 @@ export class Sk8Game {
     }
   }
 
+  _spawnSparks(screenX, y, count) {
+    for (let i = 0; i < count; i++) {
+      const life = 0.18 + Math.random() * 0.2;
+      this.sparks.push({
+        x: screenX + (Math.random() * 8 - 4),
+        y: y + (Math.random() * 2 - 1),
+        vx: -(36 + Math.random() * 64),
+        vy: -(24 + Math.random() * 48),
+        life,
+        maxLife: life,
+        size: Math.random() < 0.45 ? 2 : 1,
+        color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
+      });
+    }
+  }
+
+  _updateSparks(dt) {
+    for (let i = this.sparks.length - 1; i >= 0; i--) {
+      const s = this.sparks[i];
+      s.life -= dt;
+      if (s.life <= 0) {
+        this.sparks.splice(i, 1);
+        continue;
+      }
+      s.x += s.vx * dt;
+      s.y += s.vy * dt;
+      s.vy += 170 * dt;
+    }
+  }
+
+  _spawnCallout(text, screenX, y, color = '#ffe270') {
+    const clampedX = Math.max(36, Math.min(LOGICAL_WIDTH - 36, screenX));
+    this.callouts.push({
+      text,
+      x: clampedX,
+      y: Math.max(26, y),
+      vy: -22,
+      life: 0.78,
+      maxLife: 0.78,
+      color,
+    });
+  }
+
+  _updateCallouts(dt) {
+    for (let i = this.callouts.length - 1; i >= 0; i--) {
+      const c = this.callouts[i];
+      c.life -= dt;
+      if (c.life <= 0) {
+        this.callouts.splice(i, 1);
+        continue;
+      }
+      c.y += c.vy * dt;
+      c.vy *= Math.max(0, 1 - 1.8 * dt);
+    }
+  }
+
   render() {
     const ctx = this.ctx;
     ctx.save();
@@ -692,6 +908,24 @@ export class Sk8Game {
 
       // 5. Skater
       this._renderSkater(ctx);
+
+      // 5b. Rail grind sparks
+      for (let i = 0; i < this.sparks.length; i++) {
+        const s = this.sparks[i];
+        ctx.fillStyle = s.life > s.maxLife * 0.55 ? s.color : '#ff7722';
+        ctx.fillRect(Math.round(s.x), Math.round(s.y), s.size, s.size);
+      }
+
+      // 5c. Floating 8-bit trick / grind / bail callouts
+      for (let i = 0; i < this.callouts.length; i++) {
+        const c = this.callouts[i];
+        if (c.life < 0.16 && Math.floor(c.life * 28) % 2 === 0) continue;
+        drawPixelText(ctx, c.text, c.x, c.y, {
+          align: 'center',
+          color: c.color,
+          shadow: '#090d1a',
+        });
+      }
 
       // 6. Victory confetti
       if (this.state === STATES.VICTORY) {
@@ -748,6 +982,25 @@ export class Sk8Game {
       drawSkater(ctx, spriteState, screenX, screenY, this.frameTime, {
         boardOffsetX: Math.round(this.boardOffsetX),
         boardY: GROUND_Y,
+      });
+      return;
+    }
+
+    if (this.onRail !== null) {
+      drawSkater(ctx, 'grinding', screenX, screenY, this.frameTime, {
+        flash: this.invulnTimer > 0,
+      });
+      return;
+    }
+
+    if (this.activeTrick !== null) {
+      const trickProgress = Math.max(
+        0,
+        Math.min(1, 1 - this.trickTimer / this.TRICK_DURATION)
+      );
+      drawSkater(ctx, this.activeTrick, screenX, screenY, this.frameTime, {
+        flash: this.invulnTimer > 0,
+        trickProgress,
       });
       return;
     }
@@ -876,11 +1129,11 @@ export class Sk8Game {
       });
     }
 
-    drawPixelText(ctx, 'UP/SPACE:JUMP  L/R:SPEED  M:MUTE', LOGICAL_WIDTH / 2, 86, {
+    drawPixelText(ctx, 'UP:JUMP  DN:TRICK  L/R:SPEED  M:MUTE', LOGICAL_WIDTH / 2, 86, {
       align: 'center',
       color: '#b5c4f0',
     });
-    drawPixelText(ctx, 'DODGE OBSTACLES - 3 FALLS = OUT!', LOGICAL_WIDTH / 2, 98, {
+    drawPixelText(ctx, 'GRIND RAILS! 3 FALLS = OUT!', LOGICAL_WIDTH / 2, 98, {
       align: 'center',
       color: '#ff9f6b',
     });
@@ -972,6 +1225,11 @@ export class Sk8Game {
         playerVy: this.playerVy,
         speed: this.speed,
         onGround: this.onGround,
+        grinding: Boolean(this.onRail),
+        activeTrick: this.activeTrick,
+        trickTimer: this.trickTimer,
+        lastTrick: this.lastTrick,
+        sparkCount: this.sparks.length,
         cameraX: this.cameraX,
         invulnTimer: this.invulnTimer,
         hurtTimer: this.hurtTimer,

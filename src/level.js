@@ -32,33 +32,38 @@ export const OBSTACLE_SPECS = Object.freeze({
     height: 16,
     hitbox: Object.freeze({ ox: 3, oy: 3, w: 16, h: 13 }),
   }),
+  rail: Object.freeze({
+    width: 64,
+    height: 14,
+    hitbox: Object.freeze({ ox: 2, oy: 2, w: 60, h: 12 }),
+    isRail: true,
+  }),
 });
 
-// Hand-tuned Level 1 obstacle layout between x = 340 and x = 3580.
-// Dogs receive extra lead-in spacing because they run left at -36 px/s once activated.
+// Hand-tuned Level 1 obstacle layout between x = 320 and x = 3554.
+// Dogs receive extra lead-in spacing (>= 240 px edge-to-edge) because they run left at -36 px/s once activated.
+// Low rails (64 px wide) have >= 180 px edge-to-edge spacing before and after for clean jump-ons and landings.
 const LEVEL_1_LAYOUT = Object.freeze([
-  // Opening stretch: gentle introduction to jumps
-  { type: 'crack', x: 340 },
-  { type: 'puddle', x: 550 },
-  { type: 'box', x: 760 },
-  { type: 'crack', x: 980 },
-  { type: 'stairs', x: 1200 },
+  // Opening stretch: gentle introduction to jumps and first grind rail
+  { type: 'crack', x: 320 },
+  { type: 'puddle', x: 510 },
+  { type: 'rail', x: 720 },
+  { type: 'box', x: 970 },
+  { type: 'stairs', x: 1160 },
 
-  // Mid-city stretch: introduces running dogs and mixes heights
-  { type: 'dog', x: 1460 },
-  { type: 'puddle', x: 1660 },
-  { type: 'box', x: 1840 },
-  { type: 'stairs', x: 2030 },
-  { type: 'crack', x: 2210 },
-  { type: 'dog', x: 2460 },
-  { type: 'box', x: 2640 },
+  // Mid-city stretch: introduces running dogs, mixed heights, and mid-level rails
+  { type: 'dog', x: 1440 },
+  { type: 'rail', x: 1650 },
+  { type: 'puddle', x: 1900 },
+  { type: 'stairs', x: 2090 },
+  { type: 'dog', x: 2370 },
+  { type: 'rail', x: 2580 },
 
-  // Final sprint: brisker rhythm leading up to the finish line at x = 3800
-  { type: 'puddle', x: 2805 },
-  { type: 'stairs', x: 2965 },
-  { type: 'crack', x: 3120 },
-  { type: 'dog', x: 3360 },
-  { type: 'stairs', x: 3540 },
+  // Final sprint: brisker rhythm and final rail leading up to the finish line at x = 3800
+  { type: 'box', x: 2830 },
+  { type: 'crack', x: 3010 },
+  { type: 'dog', x: 3280 },
+  { type: 'rail', x: 3490 },
 ]);
 
 /**
@@ -80,6 +85,7 @@ export function createLevelObstacles() {
         w: spec.hitbox.w,
         h: spec.hitbox.h,
       },
+      isRail: Boolean(spec.isRail),
       vx: entry.type === 'dog' ? -36 : 0,
       active: false,
       hit: false,

@@ -282,6 +282,109 @@ export function playVictory() {
 }
 
 /**
+ * Play short crisp metallic scrape/spark burst for rail grinding (~0.07s tick interval).
+ */
+export function playGrindTick() {
+  const ctx = getReadyContext();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const jitter = Math.random();
+    scheduleNoise(ctx, {
+      start: now,
+      duration: 0.05,
+      gain: 0.24,
+      filterFreq: 3200 + jitter * 900,
+    });
+    scheduleTone(ctx, {
+      type: 'square',
+      freq: 1480 + jitter * 320,
+      endFreq: 980,
+      start: now,
+      duration: 0.04,
+      gain: 0.12,
+    });
+    scheduleTone(ctx, {
+      type: 'triangle',
+      freq: 2200 + jitter * 400,
+      start: now + 0.005,
+      duration: 0.035,
+      gain: 0.1,
+    });
+  } catch {
+    // Ignore audio scheduling errors
+  }
+}
+
+/**
+ * Play snappy 8-bit board pop + upward pitch chirp when starting a mid-air trick.
+ */
+export function playTrickStart() {
+  const ctx = getReadyContext();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    scheduleNoise(ctx, {
+      start: now,
+      duration: 0.04,
+      gain: 0.38,
+      filterFreq: 2100,
+    });
+    scheduleTone(ctx, {
+      type: 'triangle',
+      freq: 190,
+      endFreq: 95,
+      start: now,
+      duration: 0.045,
+      gain: 0.35,
+    });
+    scheduleTone(ctx, {
+      type: 'square',
+      freq: 420,
+      endFreq: 980,
+      start: now + 0.02,
+      duration: 0.09,
+      gain: 0.32,
+    });
+  } catch {
+    // Ignore audio scheduling errors
+  }
+}
+
+/**
+ * Play cheerful 2-note 8-bit success chime when landing a trick.
+ */
+export function playTrickLand() {
+  const ctx = getReadyContext();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    const notes = [
+      { freq: 783.99, t: 0.0, d: 0.065 },  // G5
+      { freq: 1046.5, t: 0.07, d: 0.13 },  // C6
+    ];
+    for (const n of notes) {
+      scheduleTone(ctx, {
+        type: 'square',
+        freq: n.freq,
+        start: now + n.t,
+        duration: n.d,
+        gain: 0.36,
+      });
+      scheduleTone(ctx, {
+        type: 'triangle',
+        freq: n.freq * 0.5,
+        start: now + n.t,
+        duration: n.d,
+        gain: 0.22,
+      });
+    }
+  } catch {
+    // Ignore audio scheduling errors
+  }
+}
+
+/**
  * Toggle mute on/off and return the new muted state.
  * @returns {boolean}
  */

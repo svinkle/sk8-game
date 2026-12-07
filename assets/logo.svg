@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 132" width="640" height="132" role="img" aria-label="Sk8 City">
+  <defs>
+    <!-- 80s Sunset-Fire / Chrome Letter Fill -->
+    <linearGradient id="fireGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fffb85"/>
+      <stop offset="28%" stop-color="#ffd026"/>
+      <stop offset="52%" stop-color="#ff7a14"/>
+      <stop offset="78%" stop-color="#ff1a5b"/>
+      <stop offset="100%" stop-color="#b8005c"/>
+    </linearGradient>
+
+    <!-- Upper Chrome Specular Sheen -->
+    <linearGradient id="chromeShine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#fff8b0" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- 3D Electric Cyan-to-Purple Extrusion -->
+    <linearGradient id="extrudeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2ff"/>
+      <stop offset="50%" stop-color="#4d6bff"/>
+      <stop offset="100%" stop-color="#9d2bff"/>
+    </linearGradient>
+
+    <!-- Neon Cyan Accent Bar -->
+    <linearGradient id="speedGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00f2ff" stop-opacity="0"/>
+      <stop offset="20%" stop-color="#00f2ff"/>
+      <stop offset="80%" stop-color="#ff2a85"/>
+      <stop offset="100%" stop-color="#ff2a85" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Lightning Slash Gradient -->
+    <linearGradient id="boltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="40%" stop-color="#62f7ff"/>
+      <stop offset="100%" stop-color="#00b7ff"/>
+    </linearGradient>
+
+    <!-- Reusable Custom Jagged 80s Lettering Paths ("SK8 CITY") -->
+    <g id="sk8-city-letters">
+      <!-- S -->
+      <path d="M 46,24 L 114,20 L 108,39 L 71,40 L 68,51 L 108,52 L 100,96 L 34,100 L 40,80 L 79,79 L 82,68 L 42,67 Z"/>
+      <!-- K -->
+      <path d="M 126,22 L 152,20 L 146,53 L 175,20 L 205,20 L 169,59 L 198,98 L 168,98 L 146,68 L 142,98 L 116,98 Z"/>
+      <!-- 8 (bold jagged arcade figure-8 with inner holes via evenodd) -->
+      <path fill-rule="evenodd" d="
+        M 218,22 L 284,20 L 288,52 L 274,58 L 286,65 L 278,98 L 206,100 L 202,67 L 216,60 L 206,52 Z
+        M 237,37 L 235,50 L 260,50 L 262,37 Z
+        M 232,68 L 230,83 L 257,83 L 259,68 Z
+      "/>
+      <!-- C -->
+      <path d="M 338,22 L 402,20 L 396,41 L 358,42 L 351,78 L 390,78 L 384,99 L 320,100 Z"/>
+      <!-- I -->
+      <path d="M 414,22 L 446,20 L 434,98 L 402,99 Z"/>
+      <!-- T -->
+      <path d="M 455,22 L 530,20 L 525,41 L 501,41 L 491,98 L 463,99 L 473,41 L 451,42 Z"/>
+      <!-- Y -->
+      <path d="M 538,22 L 566,20 L 574,50 L 598,20 L 626,20 L 583,70 L 578,98 L 550,99 L 555,70 Z"/>
+    </g>
+  </defs>
+
+  <!-- 1. Energetic 80s Speed Lines Behind Logo -->
+  <g opacity="0.88">
+    <polygon points="10,44 90,41 84,46 6,48" fill="#00f2ff"/>
+    <polygon points="2,62 66,60 60,65 0,67" fill="#ff2a85"/>
+    <polygon points="16,82 78,80 72,84 12,86" fill="#ffe259"/>
+    <polygon points="562,36 636,33 632,38 558,40" fill="#00f2ff"/>
+    <polygon points="574,56 640,54 636,59 570,60" fill="#ff2a85"/>
+    <polygon points="552,78 624,76 620,81 548,82" fill="#ffe259"/>
+  </g>
+
+  <!-- 2. Skate-Zine Checkerboard Accent Bar Under Text -->
+  <g transform="skewX(-18)">
+    <rect x="76" y="106" width="530" height="12" fill="#09081a" stroke="#00f2ff" stroke-width="1.5"/>
+    <g fill="#ffffff">
+      <rect x="82" y="108" width="12" height="4"/>
+      <rect x="106" y="108" width="12" height="4"/>
+      <rect x="130" y="108" width="12" height="4"/>
+      <rect x="154" y="108" width="12" height="4"/>
+      <rect x="178" y="108" width="12" height="4"/>
+      <rect x="202" y="108" width="12" height="4"/>
+      <rect x="226" y="108" width="12" height="4"/>
+      <rect x="250" y="108" width="12" height="4"/>
+      <rect x="274" y="108" width="12" height="4"/>
+      <rect x="298" y="108" width="12" height="4"/>
+      <rect x="322" y="108" width="12" height="4"/>
+      <rect x="346" y="108" width="12" height="4"/>
+      <rect x="370" y="108" width="12" height="4"/>
+      <rect x="394" y="108" width="12" height="4"/>
+      <rect x="418" y="108" width="12" height="4"/>
+      <rect x="442" y="108" width="12" height="4"/>
+      <rect x="466" y="108" width="12" height="4"/>
+      <rect x="490" y="108" width="12" height="4"/>
+      <rect x="514" y="108" width="12" height="4"/>
+      <rect x="538" y="108" width="12" height="4"/>
+      <rect x="562" y="108" width="12" height="4"/>
+      <rect x="586" y="108" width="12" height="4"/>
+
+      <rect x="94" y="112" width="12" height="4"/>
+      <rect x="118" y="112" width="12" height="4"/>
+      <rect x="142" y="112" width="12" height="4"/>
+      <rect x="166" y="112" width="12" height="4"/>
+      <rect x="190" y="112" width="12" height="4"/>
+      <rect x="214" y="112" width="12" height="4"/>
+      <rect x="238" y="112" width="12" height="4"/>
+      <rect x="262" y="112" width="12" height="4"/>
+      <rect x="286" y="112" width="12" height="4"/>
+      <rect x="310" y="112" width="12" height="4"/>
+      <rect x="334" y="112" width="12" height="4"/>
+      <rect x="358" y="112" width="12" height="4"/>
+      <rect x="382" y="112" width="12" height="4"/>
+      <rect x="406" y="112" width="12" height="4"/>
+      <rect x="430" y="112" width="12" height="4"/>
+      <rect x="454" y="112" width="12" height="4"/>
+      <rect x="478" y="112" width="12" height="4"/>
+      <rect x="502" y="112" width="12" height="4"/>
+      <rect x="526" y="112" width="12" height="4"/>
+      <rect x="550" y="112" width="12" height="4"/>
+      <rect x="574" y="112" width="12" height="4"/>
+    </g>
+    <rect x="74" y="120" width="534" height="3" fill="url(#speedGrad)"/>
+  </g>
+
+  <!-- 3. Lightning Slash Divider Between SK8 and CITY -->
+  <polygon
+    points="318,8 294,58 311,58 292,112 325,52 308,52"
+    fill="url(#boltGrad)"
+    stroke="#09081a"
+    stroke-width="4"
+    stroke-linejoin="miter"
+  />
+
+  <!-- 4. Deep 3D Drop-Extrusion Layers (Electric Cyan -> Purple) -->
+  <use href="#sk8-city-letters" transform="translate(-7, 10)" fill="#180736" stroke="#09081a" stroke-width="11" stroke-linejoin="miter"/>
+  <use href="#sk8-city-letters" transform="translate(-5, 7)" fill="url(#extrudeGrad)" stroke="#09081a" stroke-width="9" stroke-linejoin="miter"/>
+  <use href="#sk8-city-letters" transform="translate(-2.5, 4)" fill="#00f2ff" stroke="#09081a" stroke-width="7" stroke-linejoin="miter"/>
+
+  <!-- 5. Main Jagged 80s Lettering with Thick Dark-Indigo Outline & Sunset-Fire Fill -->
+  <use href="#sk8-city-letters" fill="url(#fireGrad)" stroke="#09081a" stroke-width="7.5" stroke-linejoin="miter"/>
+
+  <!-- 6. Crisp Inner Chrome Specular Highlight -->
+  <use href="#sk8-city-letters" fill="url(#chromeShine)" stroke="none"/>
+
+  <!-- 7. Thin Inner Hot-Yellow Rim Highlight -->
+  <use href="#sk8-city-letters" fill="none" stroke="#fff7a8" stroke-width="1.2" opacity="0.65" stroke-linejoin="miter"/>
+
+  <!-- 8. Arcade 4-Point Sparkle Highlights -->
+  <g fill="#ffffff">
+    <!-- Top-left sparkle on S -->
+    <polygon points="48,18 51,25 58,28 51,31 48,38 45,31 38,28 45,25"/>
+    <!-- Sparkle on 8 -->
+    <polygon points="282,14 284,20 290,22 284,24 282,30 280,24 274,22 280,20"/>
+    <!-- Sparkle on C -->
+    <polygon points="399,14 401,20 407,22 401,24 399,30 397,24 391,22 397,20"/>
+    <!-- Sparkle on Y -->
+    <polygon points="622,13 624,19 630,21 624,23 622,29 620,23 614,21 620,19"/>
+  </g>
+</svg>

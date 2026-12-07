@@ -10,6 +10,7 @@ export const SPRITE_SIZES = {
   stairs: { width: 32, height: 24 },
   puddle: { width: 28, height: 8 },
   dog: { width: 22, height: 16 },
+  rail: { width: 64, height: 14 },
   heart: { width: 9, height: 8 },
 };
 
@@ -318,6 +319,177 @@ const SKATEBOARD_FLIPPED = [
   '..................',
 ];
 
+// Grinding Frame 0 (24 x 28) - crouched sideways 50-50 / boardslide balance pose, arms wide
+const SKATER_GRINDING_0 = [
+  '........................',
+  '........................',
+  '.........KKKKKK.........',
+  '........KRRRRRRK........',
+  '......KKRRRRRRRRK.......',
+  '.....KrrKKKKKKKKKK......',
+  '........KnnSSSSSK.......',
+  '........KnSSSKSSK.......',
+  '........KnnSSSSSK.......',
+  '.........KSSSSsK........',
+  '..KK......KKKKK......KK.',
+  '.KSSKKKKKKBBBBKKKKKKSSK.',
+  '..KKKKBBBBWBBBBBBBKKKK..',
+  '......KKBBBBBBBBKK......',
+  '........KBBBBBBK........',
+  '.......KbbbbbbbbK.......',
+  '......KbbbKKKKbbbK......',
+  '.....KbbbK....KbbbK.....',
+  '.....KbbK......KbbK.....',
+  '....KRRWK......KRRWK....',
+  '....KKKKK......KKKKK....',
+  '........................',
+  '....KK............KK....',
+  '...KnnKKKKKKKKKKKKnnK...',
+  '....KYYYYYYYYYYYYYYK....',
+  '.....KKKOOKKKKOOKKK.....',
+  '.......KOWK..KOWK.......',
+  '........KK....KK........',
+];
+
+// Grinding Frame 1 (24 x 28) - slight arm balance shift + wheel spin
+const SKATER_GRINDING_1 = [
+  '........................',
+  '........................',
+  '.........KKKKKK.........',
+  '........KRRRRRRK........',
+  '......KKRRRRRRRRK.......',
+  '.....KrrKKKKKKKKKK......',
+  '........KnnSSSSSK.......',
+  '........KnSSSKSSK.......',
+  '........KnnSSSSSK.......',
+  '..KK.....KSSSSsK........',
+  '.KSSK.....KKKKK.........',
+  '..KBBKKKKKBBBBKKKKKK....',
+  '...KKKBBBBWBBBBBBBBKKK..',
+  '......KKBBBBBBBBKKKSSK..',
+  '........KBBBBBBK...KK...',
+  '.......KbbbbbbbbK.......',
+  '......KbbbKKKKbbbK......',
+  '.....KbbbK....KbbbK.....',
+  '.....KbbK......KbbK.....',
+  '....KRRWK......KRRWK....',
+  '....KKKKK......KKKKK....',
+  '........................',
+  '....KK............KK....',
+  '...KnnKKKKKKKKKKKKnnK...',
+  '....KYYYYYYYYYYYYYYK....',
+  '.....KKKOWKKKKOWKKK.....',
+  '.......KOOK..KOOK.......',
+  '........KK....KK........',
+];
+
+// Mid-air tucked skater body for kickflip (22 x 19) - knees tucked high, arms up for style
+const SKATER_KICKFLIP_BODY = [
+  '........KKKKKK........',
+  '.......KRRRRRRK.......',
+  '.....KKRRRRRRRRK......',
+  '....KrrKKKKKKKKKK.....',
+  '.......KnnSSSSSK......',
+  '.......KnSSSKSSK......',
+  '.......KnnSSSSSK......',
+  '..KK....KSSSSsK....KK.',
+  '.KSSKK...KKKKK...KKSSK',
+  '..KBBBKKKBBBBKKKBBBK..',
+  '...KKKBBWBBBBBBBBKK...',
+  '.......KBBBBBBK.......',
+  '......KbbbbbbbbK......',
+  '.....KbbbKKKKbbbK.....',
+  '....KbbbK....KbbbK....',
+  '....KRRWK....KRRWK....',
+  '....KKKKK....KKKKK....',
+  '......................',
+  '......................',
+];
+
+// Mid-air hovering skater body for pop shove-it (22 x 19) - hovering above spinning board
+const SKATER_SHOVE_BODY = [
+  '........KKKKKK........',
+  '.......KRRRRRRK.......',
+  '.....KKRRRRRRRRK......',
+  '....KrrKKKKKKKKKK.....',
+  '.......KnnSSSSSK......',
+  '.......KnSSSKSSK......',
+  '.......KnnSSSSSK......',
+  '........KSSSSsK.......',
+  '...KK....KKKKK....KK..',
+  '..KSSKKKKBBBBKKKKSSK..',
+  '...KKKBBWBBBBBBBKKK...',
+  '.......KBBBBBBK.......',
+  '.......KbbbbbbK.......',
+  '......KbbKKKKbbK......',
+  '.....KbbK....KbbK.....',
+  '.....KbbK....KbbK.....',
+  '....KRRWK....KRRWK....',
+  '....KKKKK....KKKKK....',
+  '......................',
+];
+
+// Kickflip Phase 1 (18 x 5): thin lengthwise edge rolling 90 deg (wheels peeking up/back)
+const BOARD_KICKFLIP_EDGE_1 = [
+  '....KK......KK....',
+  '.KKKOGKKKKKKOGKKK.',
+  'KnnYYYYYYYYYYYYnnK',
+  '.KKKKKKKKKKKKKKKK.',
+  '..................',
+];
+
+// Kickflip Phase 2 (18 x 6): underside & metallic trucks clearly showing (180 deg inverted)
+const BOARD_KICKFLIP_UPSIDE_DOWN = [
+  '....KK......KK....',
+  '...KOWK....KOWK...',
+  '..KKGGKKKKKKGGKK..',
+  '.KnnRYYYYYYYYRnnK.',
+  'KYYYYBBBBBBBBYYYYK',
+  '.KKKKKKKKKKKKKKKK.',
+];
+
+// Kickflip Phase 3 (18 x 5): thin lengthwise edge rolling 270 deg (wheels peeking down)
+const BOARD_KICKFLIP_EDGE_2 = [
+  '..................',
+  '.KKKKKKKKKKKKKKKK.',
+  'KnnYYYYYYYYYYYYnnK',
+  '.KKKOGKKKKKKOGKKK.',
+  '....KK......KK....',
+];
+
+// Pop Shove-It Phase 1 (12 x 7): foreshortened angled 45 deg horizontal spin
+const BOARD_SHOVE_ANGLE_1 = [
+  '........KK..',
+  '.....KKKnnK.',
+  '..KKKnnKYYK.',
+  '.KnnKYYKKGK.',
+  '..KYYKKOWKK.',
+  '...KOWKK....',
+  '....KK......',
+];
+
+// Pop Shove-It Phase 2 (8 x 7): short end-on 90 deg horizontal spin (nose facing viewer)
+const BOARD_SHOVE_ENDON = [
+  '..KKKK..',
+  '.KnnnnK.',
+  'KnnKKnnK',
+  'KYYYYYYK',
+  'KOGKKGOK',
+  'KOWKKWOK',
+  '.KK..KK.',
+];
+
+// Pop Shove-It Phase 3 (12 x 7): foreshortened angled 135 deg horizontal spin
+const BOARD_SHOVE_ANGLE_2 = [
+  '..KK........',
+  '.KnnKKK.....',
+  '.KYYKnnKKK..',
+  '.KGKKYYKnnK.',
+  '.KKWOKKYYK..',
+  '....KKWOK...',
+  '......KK....',
+];
+
 // ============================================================================
 // OBSTACLE SPRITES
 // ============================================================================
@@ -465,6 +637,24 @@ const OBSTACLE_DOG_2 = [
   '......................',
 ];
 
+// 6. Metallic low street grind rail (64 x 14) - top bar at y = GROUND_Y - 14 = 134
+const OBSTACLE_RAIL = [
+  '.KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.',
+  'KWWWWWWWWWWWWWGWWWWWWWWWWWWWWWWWWWWWWWWWWWGWWWWWWWWWWWWWWWWWWWWK',
+  'KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGK',
+  'KggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggK',
+  '.KKKKKKKKKddddKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKddddKKKKKKKKK.',
+  '..........KGGK....................................KGGK..........',
+  '..........KGgK....................................KGgK..........',
+  '..........KGgK....................................KGgK..........',
+  '..........KGgK....................................KGgK..........',
+  '..........KGgK....................................KGgK..........',
+  '.........KKGgKK..................................KKGgKK.........',
+  '.......KKGggggGKK..............................KKGggggGKK.......',
+  '......KGGGGGGGGGGK............................KGGGGGGGGGGK......',
+  '......KKKKKKKKKKKK............................KKKKKKKKKKKK......',
+];
+
 // ============================================================================
 // HUD HEART SPRITES (9 x 8)
 // ============================================================================
@@ -505,6 +695,45 @@ function drawDizzyStar(ctx, cx, cy, bright) {
   ctx.fillRect(x, y, 1, 1);
 }
 
+function drawGrindSparks(ctx, rx, ry, t) {
+  const phase = Math.floor(t * 24) % 4;
+  // Spark cluster right under back and front trucks, flickering and trailing slightly left
+  const patterns = [
+    [
+      { dx: -5, dy: -1, w: 2, h: 1, c: PALETTE.W },
+      { dx: -8, dy: -2, w: 1, h: 1, c: PALETTE.Y },
+      { dx: -10, dy: 0, w: 1, h: 1, c: PALETTE.O },
+      { dx: 3, dy: -1, w: 2, h: 1, c: PALETTE.Y },
+      { dx: 1, dy: -2, w: 1, h: 1, c: PALETTE.W },
+    ],
+    [
+      { dx: -6, dy: -1, w: 2, h: 1, c: PALETTE.Y },
+      { dx: -9, dy: -3, w: 1, h: 1, c: PALETTE.W },
+      { dx: -12, dy: -1, w: 1, h: 1, c: PALETTE.O },
+      { dx: 4, dy: -1, w: 1, h: 1, c: PALETTE.W },
+      { dx: 0, dy: 0, w: 2, h: 1, c: PALETTE.O },
+    ],
+    [
+      { dx: -4, dy: -1, w: 2, h: 1, c: PALETTE.W },
+      { dx: -7, dy: 0, w: 2, h: 1, c: PALETTE.Y },
+      { dx: -11, dy: -2, w: 1, h: 1, c: PALETTE.Y },
+      { dx: 2, dy: -1, w: 2, h: 1, c: PALETTE.O },
+      { dx: -1, dy: -2, w: 1, h: 1, c: PALETTE.W },
+    ],
+    [
+      { dx: -5, dy: 0, w: 2, h: 1, c: PALETTE.O },
+      { dx: -8, dy: -1, w: 2, h: 1, c: PALETTE.W },
+      { dx: -13, dy: -1, w: 1, h: 1, c: PALETTE.O },
+      { dx: 3, dy: -2, w: 1, h: 1, c: PALETTE.Y },
+      { dx: 4, dy: 0, w: 1, h: 1, c: PALETTE.W },
+    ],
+  ];
+  for (const s of patterns[phase]) {
+    ctx.fillStyle = s.c;
+    ctx.fillRect(rx + s.dx, ry + s.dy, s.w, s.h);
+  }
+}
+
 // ============================================================================
 // PUBLIC EXPORTS
 // ============================================================================
@@ -512,12 +741,13 @@ function drawDizzyStar(ctx, cx, cy, bright) {
 /**
  * Draw the skater at bottom-center (x, y).
  * @param {CanvasRenderingContext2D} ctx
- * @param {'riding'|'jumping'|'hurt'|'victory_jump'|'victory_pose'} state
+ * @param {'riding'|'jumping'|'grinding'|'kickflip'|'pop_shove_it'|'hurt'|'victory_jump'|'victory_pose'} state
  * @param {number} x - horizontal center
  * @param {number} y - bottom edge (GROUND_Y = 148 when on ground)
  * @param {number} frameTime - elapsed time in seconds
  * @param {object} [opts]
  * @param {boolean} [opts.flash] - invulnerability blink
+ * @param {number} [opts.trickProgress] - normalized trick progress 0..1 for kickflip / pop_shove_it
  * @param {number} [opts.boardOffsetX] - separate board X offset for hurt/victory states
  * @param {number} [opts.boardOffsetY] - separate board Y offset for hurt state
  * @param {number} [opts.boardY] - separate board Y position for victory states (defaults to GROUND_Y)
@@ -536,6 +766,70 @@ export function drawSkater(ctx, state, x, y, frameTime = 0, opts = {}) {
     case 'jumping': {
       // 22 x 28, bottom-center at (rx, ry)
       drawGrid(ctx, 'skater_jumping_0', SKATER_JUMPING_0, rx - 11, ry - 28);
+      break;
+    }
+
+    case 'grinding': {
+      // 24 x 28 crouched grind balance pose, bottom-center at (rx, ry) + subtle truck sparks
+      const frame = Math.floor(t * 8) % 2;
+      drawGrid(
+        ctx,
+        frame === 0 ? 'skater_grinding_0' : 'skater_grinding_1',
+        frame === 0 ? SKATER_GRINDING_0 : SKATER_GRINDING_1,
+        rx - 12,
+        ry - 28
+      );
+      drawGrindSparks(ctx, rx, ry, t);
+      break;
+    }
+
+    case 'kickflip': {
+      // Mid-air kickflip: tucked skater above board flipping around its lengthwise axis
+      const rawP =
+        opts && typeof opts.trickProgress === 'number' && Number.isFinite(opts.trickProgress)
+          ? opts.trickProgress
+          : (t * 2.2) % 1;
+      const p = Math.max(0, Math.min(1, rawP));
+      const tuckLift = p >= 0.15 && p < 0.85 ? -2 : 0;
+
+      // Draw tucked skater body (22 x 19)
+      drawGrid(ctx, 'skater_kickflip_body', SKATER_KICKFLIP_BODY, rx - 11, ry - 27 + tuckLift);
+
+      // Draw 4-phase rolling skateboard beneath feet
+      if (p < 0.15 || p >= 0.85) {
+        drawGrid(ctx, 'board_upright', SKATEBOARD_UPRIGHT, rx - 9, ry - 7);
+      } else if (p < 0.35) {
+        drawGrid(ctx, 'board_kickflip_edge_1', BOARD_KICKFLIP_EDGE_1, rx - 9, ry - 6);
+      } else if (p < 0.65) {
+        drawGrid(ctx, 'board_kickflip_upside_down', BOARD_KICKFLIP_UPSIDE_DOWN, rx - 9, ry - 7);
+      } else {
+        drawGrid(ctx, 'board_kickflip_edge_2', BOARD_KICKFLIP_EDGE_2, rx - 9, ry - 6);
+      }
+      break;
+    }
+
+    case 'pop_shove_it': {
+      // Mid-air pop shove-it: hovering skater above board spinning 180 deg horizontally
+      const rawP =
+        opts && typeof opts.trickProgress === 'number' && Number.isFinite(opts.trickProgress)
+          ? opts.trickProgress
+          : (t * 2.2) % 1;
+      const p = Math.max(0, Math.min(1, rawP));
+      const hoverLift = p >= 0.15 && p < 0.85 ? -2 : 0;
+
+      // Draw hovering skater body (22 x 19)
+      drawGrid(ctx, 'skater_shove_body', SKATER_SHOVE_BODY, rx - 11, ry - 27 + hoverLift);
+
+      // Draw 4-phase horizontally spinning skateboard beneath feet
+      if (p < 0.15 || p >= 0.85) {
+        drawGrid(ctx, 'board_upright', SKATEBOARD_UPRIGHT, rx - 9, ry - 7);
+      } else if (p < 0.35) {
+        drawGrid(ctx, 'board_shove_angle_1', BOARD_SHOVE_ANGLE_1, rx - 6, ry - 7);
+      } else if (p < 0.65) {
+        drawGrid(ctx, 'board_shove_endon', BOARD_SHOVE_ENDON, rx - 4, ry - 7);
+      } else {
+        drawGrid(ctx, 'board_shove_angle_2', BOARD_SHOVE_ANGLE_2, rx - 6, ry - 7);
+      }
       break;
     }
 
@@ -652,6 +946,10 @@ export function drawObstacle(ctx, obstacle, screenX, frameTime = 0) {
       const grid =
         frame === 0 ? OBSTACLE_DOG_0 : frame === 1 ? OBSTACLE_DOG_1 : OBSTACLE_DOG_2;
       drawGrid(ctx, key, grid, rx, bottomY - 16);
+      break;
+    }
+    case 'rail': {
+      drawGrid(ctx, 'obstacle_rail', OBSTACLE_RAIL, rx, bottomY - 14);
       break;
     }
     default:
