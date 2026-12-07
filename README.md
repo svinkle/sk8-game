@@ -20,6 +20,17 @@ Cruise down a vibrant, auto-scrolling 8-bit city street, time your ollies to cle
 - **3-Fall Rule**: You begin each run with **3 hearts** shown in the top-left HUD. Clipping an obstacle or bailing a late trick causes a wipeout and costs 1 heart, followed by a brief invulnerability window as you get back on your board. After **3 falls**, it's **Game Over**.
 - **Cross the Finish Line**: Track your run on the top-center progress bar and clear the final stretch to cross the checkered finish line for a victory jump, confetti shower, and 8-bit fanfare.
 
+## Scoring
+
+Your live score (`PTS`) is tracked in the top HUD between your hearts and the course progress bar and resets to `0` on each new run:
+
+| Action | Points |
+| --- | --- |
+| Cleanly jump / clear an obstacle | `+15` |
+| Complete a mid-air trick (`↓` Kickflip / Pop Shove-It) | `+25` *(bailed tricks award `0`)* |
+| Grind a rail | `+10` per second |
+| Level completion heart bonus (3 / 2 / 1 hearts remaining) | `+50` / `+25` / `+10` |
+
 ## Keyboard Mappings
 
 | Key(s) | Action |

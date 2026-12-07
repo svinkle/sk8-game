@@ -207,6 +207,11 @@ export class Sk8Game {
     this.lastTrick = null;
     this.callouts = [];
 
+    // Scoring state
+    this.score = 0;
+    this.grindScoreAccum = 0;
+    this.heartBonus = 0;
+
     // Hurt / victory animation state
     this.hurtTimer = 0;
     this.hurtElapsed = 0;
@@ -274,6 +279,10 @@ export class Sk8Game {
     this.trickTimer = 0;
     this.lastTrick = null;
     this.callouts = [];
+
+    this.score = 0;
+    this.grindScoreAccum = 0;
+    this.heartBonus = 0;
 
     this.hurtTimer = 0;
     this.hurtElapsed = 0;
@@ -457,6 +466,12 @@ export class Sk8Game {
       } else {
         this.playerY = this.onRail.y;
         this.playerVy = 0;
+        this.grindScoreAccum += 10 * dt;
+        if (this.grindScoreAccum >= 1) {
+          const pts = Math.floor(this.grindScoreAccum);
+          this.score += pts;
+          this.grindScoreAccum -= pts;
+        }
         const playerScreenX = this.playerX - this.cameraX;
         this._spawnSparks(playerScreenX, this.playerY - 1, 2);
         this.grindSoundTimer -= dt;
@@ -501,9 +516,10 @@ export class Sk8Game {
         this.lastTrick = completedTrick;
         this.activeTrick = null;
         this.trickTimer = 0;
+        this.score += 25;
         playTrickLand();
         this._spawnCallout(
-          completedTrick === 'kickflip' ? 'KICKFLIP!' : 'POP SHOVE-IT!',
+          completedTrick === 'kickflip' ? 'KICKFLIP! +25' : 'POP SHOVE-IT! +25',
           this.playerX - this.cameraX,
           this.playerY - 28,
           '#ffe270'
@@ -630,6 +646,21 @@ export class Sk8Game {
       }
     }
 
+    // Obstacle cleared cleanly (+15 points)
+    for (let i = 0; i < this.obstacles.length; i++) {
+      const obs = this.obstacles[i];
+      if (!obs.hit && !obs.scored && this.playerX > obs.x + obs.width) {
+        obs.scored = true;
+        this.score += 15;
+        this._spawnCallout(
+          '+15',
+          this.playerX - this.cameraX,
+          this.playerY - 36,
+          '#7bff7b'
+        );
+      }
+    }
+
     // Check finish line crossing
     if (this.playerX >= FINISH_X) {
       this._enterVictory();
@@ -714,6 +745,18 @@ export class Sk8Game {
     this.onRail = null;
     this.activeTrick = null;
     this.trickTimer = 0;
+
+    if (this.lives >= 3) {
+      this.heartBonus = 50;
+    } else if (this.lives === 2) {
+      this.heartBonus = 25;
+    } else if (this.lives === 1) {
+      this.heartBonus = 10;
+    } else {
+      this.heartBonus = 0;
+    }
+    this.score += this.heartBonus;
+
     this.victoryPhase = 'jump';
     this.victoryTimer = 0;
     this.playerY = GROUND_Y;
@@ -831,7 +874,8 @@ export class Sk8Game {
   }
 
   _spawnCallout(text, screenX, y, color = '#ffe270') {
-    const clampedX = Math.max(36, Math.min(LOGICAL_WIDTH - 36, screenX));
+    const halfW = Math.max(36, Math.ceil(measurePixelText(text, 1) / 2) + 4);
+    const clampedX = Math.max(halfW, Math.min(LOGICAL_WIDTH - halfW, screenX));
     this.callouts.push({
       text,
       x: clampedX,
@@ -1018,15 +1062,23 @@ export class Sk8Game {
     ctx.fillStyle = '#29355c';
     ctx.fillRect(0, 20, LOGICAL_WIDTH, 1);
 
-    // Top-left: 3 hearts
+    // Top-left: 3 hearts (x = 7..37)
     for (let i = 0; i < PHYSICS.MAX_LIVES; i++) {
       drawHudHeart(ctx, 7 + i * 11, 6, i < this.lives);
     }
 
-    // Top-center: Level progress bar with skater dot & checkered flag
-    const barX = 96;
+    // Top-left-center: Score readout (x = 48..92 for 4 digits)
+    drawPixelText(ctx, 'PTS', 48, 7, { color: '#9ab0e6' });
+    const scoreText = String(this.score).padStart(4, '0');
+    drawPixelText(ctx, scoreText, 69, 7, {
+      color: '#ffe270',
+      shadow: '#090d1a',
+    });
+
+    // Top-center-right: Level progress bar with skater dot & checkered flag (x = 107..231)
+    const barX = 108;
     const barY = 7;
-    const barW = 122;
+    const barW = 116;
     const barH = 6;
 
     const progress = Math.max(
@@ -1141,18 +1193,24 @@ export class Sk8Game {
 
   _renderGameOverOverlay(ctx) {
     ctx.fillStyle = 'rgba(10, 8, 18, 0.72)';
-    ctx.fillRect(46, 36, 228, 76);
+    ctx.fillRect(46, 30, 228, 88);
     ctx.fillStyle = '#ff4d6d';
-    ctx.fillRect(46, 36, 228, 2);
-    ctx.fillRect(46, 110, 228, 2);
-    ctx.fillRect(46, 36, 2, 76);
-    ctx.fillRect(272, 36, 2, 76);
+    ctx.fillRect(46, 30, 228, 2);
+    ctx.fillRect(46, 116, 228, 2);
+    ctx.fillRect(46, 30, 2, 88);
+    ctx.fillRect(272, 30, 2, 88);
 
-    drawPixelText(ctx, 'GAME OVER', LOGICAL_WIDTH / 2, 46, {
+    drawPixelText(ctx, 'GAME OVER', LOGICAL_WIDTH / 2, 38, {
       align: 'center',
       scale: 2,
       color: '#ff4d6d',
       shadow: '#2b0915',
+    });
+
+    drawPixelText(ctx, `FINAL SCORE: ${this.score}`, LOGICAL_WIDTH / 2, 59, {
+      align: 'center',
+      color: '#ffe270',
+      shadow: '#090d1a',
     });
 
     const pct = Math.min(
@@ -1164,17 +1222,17 @@ export class Sk8Game {
         )
       )
     );
-    drawPixelText(ctx, `DISTANCE: ${pct}%`, LOGICAL_WIDTH / 2, 68, {
+    drawPixelText(ctx, `DISTANCE: ${pct}%`, LOGICAL_WIDTH / 2, 71, {
       align: 'center',
-      color: '#ffe270',
+      color: '#b5c4f0',
     });
 
     if (Math.floor(this.frameTime * 2.5) % 2 === 0) {
-      drawPixelText(ctx, 'PRESS ENTER / SPACE OR CLICK', LOGICAL_WIDTH / 2, 84, {
+      drawPixelText(ctx, 'PRESS ENTER / SPACE OR CLICK', LOGICAL_WIDTH / 2, 88, {
         align: 'center',
         color: '#ffffff',
       });
-      drawPixelText(ctx, 'TO RETRY', LOGICAL_WIDTH / 2, 95, {
+      drawPixelText(ctx, 'TO RETRY', LOGICAL_WIDTH / 2, 99, {
         align: 'center',
         color: '#5ee7ff',
       });
@@ -1183,32 +1241,44 @@ export class Sk8Game {
 
   _renderVictoryOverlay(ctx) {
     ctx.fillStyle = 'rgba(10, 18, 32, 0.74)';
-    ctx.fillRect(42, 30, 236, 78);
+    ctx.fillRect(42, 26, 236, 92);
     ctx.fillStyle = '#7bff7b';
-    ctx.fillRect(42, 30, 236, 2);
-    ctx.fillRect(42, 106, 236, 2);
-    ctx.fillRect(42, 30, 2, 78);
-    ctx.fillRect(276, 30, 2, 78);
+    ctx.fillRect(42, 26, 236, 2);
+    ctx.fillRect(42, 116, 236, 2);
+    ctx.fillRect(42, 26, 2, 92);
+    ctx.fillRect(276, 26, 2, 92);
 
-    drawPixelText(ctx, 'LEVEL COMPLETE!', LOGICAL_WIDTH / 2, 40, {
+    drawPixelText(ctx, 'LEVEL COMPLETE!', LOGICAL_WIDTH / 2, 34, {
       align: 'center',
       scale: 2,
       color: '#ffe270',
       shadow: '#1e5e32',
     });
 
-    drawPixelText(ctx, 'YOU WIN! RADICAL RUN!', LOGICAL_WIDTH / 2, 62, {
+    drawPixelText(ctx, 'YOU WIN! RADICAL RUN!', LOGICAL_WIDTH / 2, 53, {
       align: 'center',
       color: '#7bff7b',
       shadow: '#0d2415',
     });
 
+    drawPixelText(ctx, `HEART BONUS +${this.heartBonus}`, LOGICAL_WIDTH / 2, 65, {
+      align: 'center',
+      color: '#ff8fa8',
+      shadow: '#090d1a',
+    });
+
+    drawPixelText(ctx, `FINAL SCORE: ${this.score}`, LOGICAL_WIDTH / 2, 77, {
+      align: 'center',
+      color: '#ffe270',
+      shadow: '#090d1a',
+    });
+
     if (Math.floor(this.frameTime * 2.5) % 2 === 0) {
-      drawPixelText(ctx, 'PRESS ENTER / SPACE OR CLICK', LOGICAL_WIDTH / 2, 78, {
+      drawPixelText(ctx, 'PRESS ENTER / SPACE OR CLICK', LOGICAL_WIDTH / 2, 92, {
         align: 'center',
         color: '#ffffff',
       });
-      drawPixelText(ctx, 'TO PLAY AGAIN', LOGICAL_WIDTH / 2, 90, {
+      drawPixelText(ctx, 'TO PLAY AGAIN', LOGICAL_WIDTH / 2, 103, {
         align: 'center',
         color: '#5ee7ff',
       });
@@ -1220,6 +1290,8 @@ export class Sk8Game {
       getState: () => ({
         state: this.state,
         lives: this.lives,
+        score: this.score,
+        heartBonus: this.heartBonus,
         playerX: this.playerX,
         playerY: this.playerY,
         playerVy: this.playerVy,
@@ -1250,6 +1322,12 @@ export class Sk8Game {
       },
       setPlayerX: (x) => {
         this.playerX = x;
+        for (let i = 0; i < this.obstacles.length; i++) {
+          const obs = this.obstacles[i];
+          if (x > obs.x + obs.width) {
+            obs.scored = true;
+          }
+        }
         this.cameraX = Math.max(
           0,
           Math.min(LEVEL_LENGTH - LOGICAL_WIDTH, this.playerX - PHYSICS.SKATER_SCREEN_X)
